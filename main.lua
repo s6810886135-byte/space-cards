@@ -14,6 +14,14 @@ for i = 1, 70 do
     transition.blink(star, { time = math.random(1500, 4000) })
 end
 
+local sounds = {}
+for _, n in ipairs({ "tap", "match", "wrong", "win" }) do
+    sounds[n] = audio.loadSound(n .. ".wav")
+end
+local function play(n)
+    if sounds[n] then audio.play(sounds[n]) end
+end
+
 local planets, scene = {}, nil
 local showHome, startGame, showWin
 
@@ -40,7 +48,7 @@ local function button(label, y, color, onTap)
     local r = display.newRoundedRect(scene, CX, y, 240, 46, 23)
     r:setFillColor(unpack(color))
     text(label, y, 18, { 0.05, 0.03, 0.15 }, true)
-    r:addEventListener("tap", function() timer.performWithDelay(10, onTap) return true end)
+    r:addEventListener("tap", function() play("tap") timer.performWithDelay(10, onTap) return true end)
 end
 
 function showHome()
@@ -80,6 +88,7 @@ function startGame()
         local card = event.target
         if busy or card.open then return true end
         card.open = true
+        play("tap")
         flip(card, true)
         if not first then
             first = card
@@ -93,6 +102,7 @@ function startGame()
             if not (a.parent and b.parent) then return end
             if a.id == b.id then
                 found = found + 1
+                play("match")
                 local p = planets[a.id]
                 info.text = p.name .. "  (พลัง " .. p.power .. ")\n" .. p.desc
                 a.frame:setStrokeColor(unpack(GOLD))
@@ -102,6 +112,7 @@ function startGame()
                     timer.performWithDelay(1500, function() showWin(moves, a.id) end)
                 end
             else
+                play("wrong")
                 a.open, b.open = false, false
                 flip(a, false)
                 flip(b, false)
@@ -131,6 +142,7 @@ end
 
 function showWin(moves, id)
     clear()
+    play("win")
     text("ชนะแล้ว!", 70, 40, GOLD, true)
     text("เก็บครบ 6 คู่ใน " .. moves .. " ครั้ง", 118, 18, CYAN, true)
     picture(id, CX, 250, 200)
